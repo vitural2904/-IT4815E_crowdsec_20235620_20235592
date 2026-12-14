@@ -8,3 +8,13 @@
 *.txt -text
 *.jpg binary
 ansible/files/crowdsec-hub/.index.json binary
+*.php text eol=lf
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.eot binary
+*.png binary
+web/assets/soict/sources.json text eol=lf
+*.css text eol=lf
+*.svg text eol=lf
+*.py text eol=lf

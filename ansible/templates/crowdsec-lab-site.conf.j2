@@ -4,7 +4,7 @@ server {
     server_name _;
 
     root /var/www/crowdsec-lab/public;
-    index index.html;
+    index index.php;
     access_log /var/log/nginx/lab-access.log combined;
     error_log /var/log/nginx/lab-error.log info;
     server_tokens off;
@@ -14,8 +14,17 @@ server {
         try_files $uri $uri/ =404;
     }
 
+    location = /index.php {
+        include /etc/nginx/snippets/crowdsec-lab-mode.conf;
+        try_files $uri =404;
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME $document_root/index.php;
+        fastcgi_pass unix:/run/php/php{{ lab_php_version }}-fpm.sock;
+    }
+
     location ^~ /private/ {
         root /var/www/crowdsec-lab;
+        index index.html;
         auth_basic "CrowdSec isolated lab";
         auth_basic_user_file /etc/nginx/crowdsec-lab.htpasswd;
         include /etc/nginx/snippets/crowdsec-lab-mode.conf;

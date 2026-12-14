@@ -536,14 +536,21 @@
         group: www-data
         mode: "0640"
 
-    - name: Install public web page
+    - name: Install the offline profile PHP page
       ansible.builtin.copy:
-        src: "{{ playbook_dir }}/../web/index.html"
-        dest: /var/www/crowdsec-lab/public/index.html
+        src: "{{ playbook_dir }}/../web/index.php"
+        dest: /var/www/crowdsec-lab/public/index.php
         owner: root
         group: root
         mode: "0644"
-      notify: Reload Nginx
+
+    - name: Install local profile assets
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/../web/assets/"
+        dest: /var/www/crowdsec-lab/public/assets/
+        owner: root
+        group: root
+        mode: "u=rwX,go=rX"
 
     - name: Enable PHP-FPM before serving the profile
       ansible.builtin.systemd:
