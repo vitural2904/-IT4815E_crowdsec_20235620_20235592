@@ -1,0 +1,10 @@
+name: crowdsecurity/whitelists
+description: "Lab override: ignore loopback and the optional management address only"
+whitelist:
+  reason: "CrowdSec lab administration address"
+  ip:
+    - 127.0.0.1
+    - ::1
+{% if lab_management_ip | length > 0 %}
+    - {{ lab_management_ip }}
+{% endif %}

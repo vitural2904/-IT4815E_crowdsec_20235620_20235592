@@ -1,0 +1,15 @@
+/var/log/nginx/lab-access.log /var/log/nginx/lab-error.log {
+    daily
+    rotate {{ lab_log_retention_days }}
+    maxage {{ lab_log_retention_days }}
+    missingok
+    notifempty
+    compress
+    delaycompress
+    dateext
+    create 0640 www-data adm
+    sharedscripts
+    postrotate
+        systemctl reload nginx >/dev/null 2>&1 || true
+    endscript
+}

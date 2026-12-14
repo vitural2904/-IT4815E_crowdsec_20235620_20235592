@@ -1,0 +1,44 @@
+---
+lab_cidr: 10.77.0.0/24
+lab_prefix: 24
+lab_gateway: 10.77.0.1
+attack_ip: 10.77.0.11
+user_ip: 10.77.0.12
+web_port: 8081
+lab_hostonly_ip: 192.168.117.2
+lab_php_version: "8.3"
+lab_bridge: br-cslab
+attack_namespace: ns-attack
+user_namespace: ns-user
+crowdsec_lapi_uri: 127.0.0.1:8080
+crowdsec_collection: crowdsecurity/nginx
+crowdsec_required_scenarios:
+  - crowdsecurity/http-generic-bf
+  - crowdsecurity/http-probing
+  - crowdsecurity/http-sensitive-files
+  - crowdsecurity/http-path-traversal-probing
+crowdsec_sqli_scenario_name: crowdsecurity/http-sqli-probbing-detection
+crowdsec_sqli_scenario_yaml_sha256: 3dd093d823feba47a79142da4e43aab0a1249acf749c15a419f4e25f8d5bc0a2
+crowdsec_sqli_patterns_sha256: ec59ad6e6c523c98a7c3859d25ed22c4a798346efbd43d95c85ed3215b2be923
+crowdsec_required_scenario_names:
+  - crowdsecurity/http-generic-bf
+  - LePresidente/http-generic-401-bf
+  - LePresidente/http-generic-403-bf
+  - crowdsecurity/http-probing
+  - crowdsecurity/http-sensitive-files
+  - crowdsecurity/http-path-traversal-probing
+  - crowdsecurity/http-sqli-probbing-detection
+crowdsec_bouncer_name: crowdsec-lab-nginx
+ansible_core_version: 2.16.3-0ubuntu2
+crowdsec_package_version: 1.8.2
+crowdsec_nginx_bouncer_package_version: 1.2.2
+nginx_package_version: 1.24.0-2ubuntu7.21
+nginx_common_package_version: 1.24.0-2ubuntu7.21
+nginx_lua_package_version: 1:0.10.26-2
+crowdsec_hub_index_sha256: 331a35e945ea591e03facf4db3900e679d3a36a6fe27b86efa6ba040d1bfea7d
+crowdsec_bouncer_mode: stream
+crowdsec_bouncer_frequency: 2
+crowdsec_ban_duration: 2m
+lab_management_ip: ""
+lab_log_retention_days: 31
+lab_evidence_dir: "{{ playbook_dir }}/../evidence"

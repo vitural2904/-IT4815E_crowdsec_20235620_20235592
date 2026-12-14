@@ -1,0 +1,15 @@
+[Unit]
+Description=Isolated CrowdSec demonstration network
+After=network-pre.target
+Before=nginx.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/crowdsec-lab network up
+ExecStop=/usr/local/sbin/crowdsec-lab network down
+TimeoutStartSec=180
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target

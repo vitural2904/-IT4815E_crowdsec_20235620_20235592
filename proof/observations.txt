@@ -1,0 +1,30 @@
+RUN ID: TCVN-20261214-raw
+Target: NoCrowdSec / 192.168.117.3
+Time: 2026-12-14 14:48:38–14:49:46 UTC
+Network: host-only only; NAT cable off; isolation check PASS
+Path traversal: synthetic fixture responses returned HTTP 200
+SQLi baseline: 3 synthetic rows returned by the deliberately vulnerable raw target
+Run ID: TCVN-20261214-crowdsec
+Target: CrowdSec / 192.168.117.2
+Alert: ID 109 | IP 192.168.117.1 | scenario crowdsecurity/http-path-traversal-probing
+Active decision: ID 15098 | IP 192.168.117.1 | action ban | alert ID 109
+192.168.117.1 - - [14/Dec/2026:15:03:47 +0000] "GET /index.php HTTP/1.1" 403 13881 "-" "curl/8.23.0"
+Run ID: TCVN-20261214-crowdsec
+Target: CrowdSec / 192.168.117.2
+Start: 2026-12-14 14:59:56 UTC | Finish: 2026-12-14 15:07:56 UTC
+Network: host-only only; NAT cable off; isolation check PASS
+Path traversal: alert crowdsecurity/http-path-traversal-probing; ban; public page and variants return 403.
+Valid user: homepage 200; private pages 403; no fixture data leaked.
+Cleanup: test decisions cleared; valid user homepage 200.
+Full run result: Exit code 0 — PASS
+Run ID: TCVN-20261214-crowdsec
+Target: CrowdSec / 192.168.117.2
+ID 105 | 192.168.117.1 | crowdsecurity/http-generic-bf | ban
+ID 106 | 192.168.117.1 | crowdsecurity/http-generic-bf | ban
+ID 107 | 192.168.117.1 | crowdsecurity/http-probing | ban
+ID 108 | 192.168.117.1 | crowdsecurity/http-sensitive-files | ban
+ID 109 | 192.168.117.1 | crowdsecurity/http-path-traversal-probing | ban
+ID 110 | 192.168.117.1 | crowdsecurity/http-probing | ban
+ID 111 | 192.168.117.1 | crowdsecurity/http-sqli-probbing-detection | ban
+Nginx access log: 62 lines read; 62 parsed; 88 poured to buckets.
+Nginx error log: 85 read; 23 parsed; 62 unparsed.

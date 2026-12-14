@@ -1,0 +1,7 @@
+name: crowdsec-lab-http-ban
+filters:
+  - Alert.Remediation == true && Alert.GetScenario() in ["crowdsecurity/http-generic-bf", "LePresidente/http-generic-401-bf", "LePresidente/http-generic-403-bf", "crowdsecurity/http-probing", "crowdsecurity/http-sensitive-files", "crowdsecurity/http-path-traversal-probing", "crowdsecurity/http-sqli-probbing-detection"]
+decisions:
+  - type: ban
+    duration: "{{ crowdsec_ban_duration }}"
+on_success: break

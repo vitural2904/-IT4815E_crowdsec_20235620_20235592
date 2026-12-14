@@ -1,0 +1,770 @@
+---
+- name: Configure the isolated CrowdSec lab VM
+  hosts: localhost
+  connection: local
+  become: true
+  gather_facts: true
+  vars_files:
+    - vars.yml
+  vars:
+    lab_password: "{{ lookup('ansible.builtin.env', 'LAB_PASSWORD') }}"
+    crowdsec_keyring: /etc/apt/keyrings/crowdsec.gpg
+    crowdsec_key_file: /etc/apt/keyrings/crowdsec-archive-key.asc
+    crowdsec_hub_index_file: "{{ playbook_dir }}/files/crowdsec-hub/.index.json"
+  pre_tasks:
+    - name: Require the documented Ubuntu release
+      ansible.builtin.assert:
+        that:
+          - ansible_distribution == 'Ubuntu'
+          - ansible_distribution_version == '24.04'
+        fail_msg: "Use a dedicated Ubuntu Server 24.04 VM."
+
+    - name: Read the installed Ansible Core version
+      ansible.builtin.command:
+        argv:
+          - dpkg-query
+          - --show
+          - --showformat=${Version}
+          - ansible-core
+      register: ansible_core_package
+      changed_when: false
+
+    - name: Require the locked Ansible Core version
+      ansible.builtin.assert:
+        that:
+          - ansible_core_package.stdout == ansible_core_version
+        fail_msg: "The installed Ansible Core version does not match docs/versions.lock.md."
+
+    - name: Read current lab credential state
+      ansible.builtin.stat:
+        path: /etc/nginx/crowdsec-lab.htpasswd
+      register: lab_htpasswd
+
+    - name: Require a password only on first install
+      ansible.builtin.assert:
+        that:
+          - lab_password | length >= 12
+        fail_msg: "Set LAB_PASSWORD to a lab-only password of at least 12 characters. Use scripts/deploy.sh."
+      when: not lab_htpasswd.stat.exists
+      no_log: true
+
+  tasks:
+    - name: Install bootstrap and Nginx dependencies
+      ansible.builtin.apt:
+        name:
+          - ca-certificates
+          - curl
+          - gnupg
+          - python3
+          - python3-apt
+          - git
+          - iproute2
+          - jq
+          - apache2-utils
+          - "nginx={{ nginx_package_version }}"
+          - "nginx-common={{ nginx_common_package_version }}"
+          - "libnginx-mod-http-lua={{ nginx_lua_package_version }}"
+          - lua5.1
+          - lua-cjson
+          - luarocks
+          - gettext-base
+          - "php{{ lab_php_version }}-fpm"
+          - "php{{ lab_php_version }}-sqlite3"
+        state: present
+        # scripts/bootstrap.sh refreshes package indexes while NAT is connected.
+        # Keep repeated offline Ansible runs independent of cache age.
+        update_cache: false
+
+    - name: Create the APT keyring directory
+      ansible.builtin.file:
+        path: /etc/apt/keyrings
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Check for the official CrowdSec signing key
+      ansible.builtin.stat:
+        path: "{{ crowdsec_key_file }}"
+      register: crowdsec_key_file_state
+
+    - name: Download the official CrowdSec signing key when missing
+      ansible.builtin.get_url:
+        url: https://packagecloud.io/crowdsec/crowdsec/gpgkey
+        dest: "{{ crowdsec_key_file }}"
+        owner: root
+        group: root
+        mode: "0644"
+      when: not crowdsec_key_file_state.stat.exists
+
+    - name: Install the CrowdSec signing key
+      ansible.builtin.command:
+        argv:
+          - gpg
+          - --dearmor
+          - --yes
+          - --output
+          - "{{ crowdsec_keyring }}"
+          - "{{ crowdsec_key_file }}"
+      args:
+        creates: "{{ crowdsec_keyring }}"
+
+    - name: Configure the official CrowdSec package repository
+      ansible.builtin.apt_repository:
+        repo: "deb [signed-by={{ crowdsec_keyring }}] https://packagecloud.io/crowdsec/crowdsec/any any main"
+        filename: crowdsec_crowdsec
+        state: present
+        update_cache: true
+
+    - name: Prefer packages from the official CrowdSec repository
+      ansible.builtin.copy:
+        dest: /etc/apt/preferences.d/crowdsec
+        owner: root
+        group: root
+        mode: "0644"
+        content: |
+          Package: *
+          Pin: release o=packagecloud.io/crowdsec/crowdsec,a=any,n=any,c=main
+          Pin-Priority: 1001
+
+    - name: Install CrowdSec and its official Nginx bouncer
+      ansible.builtin.apt:
+        name:
+          - "crowdsec={{ crowdsec_package_version }}"
+          - "crowdsec-nginx-bouncer={{ crowdsec_nginx_bouncer_package_version }}"
+        state: present
+        # The repository task above refreshes indexes during first install.
+        # This package check must stay offline-safe on later runs.
+        update_cache: false
+
+    - name: Read the installed Nginx bouncer package version
+      ansible.builtin.command:
+        argv:
+          - dpkg-query
+          - --show
+          - --showformat=${Version}
+          - crowdsec-nginx-bouncer
+      register: crowdsec_bouncer_package
+      changed_when: false
+
+    - name: Save the Nginx bouncer version for its Lua user agent
+      ansible.builtin.set_fact:
+        crowdsec_bouncer_version: "{{ crowdsec_bouncer_package.stdout }}"
+
+    - name: Find the installed CrowdSec Lua module
+      ansible.builtin.command:
+        argv:
+          - bash
+          - -o
+          - pipefail
+          - -c
+          - "dpkg-query --listfiles crowdsec-nginx-bouncer | grep -m1 '/crowdsec[.]lua$'"
+      register: crowdsec_lua_module_file
+      changed_when: false
+
+    - name: Set the CrowdSec Lua module search path
+      ansible.builtin.set_fact:
+        crowdsec_lua_module: "{{ crowdsec_lua_module_file.stdout }}"
+        crowdsec_lua_path: "{{ crowdsec_lua_module_file.stdout | dirname }}/?.lua;;"
+
+    - name: Require the bouncer Lua module from its package
+      ansible.builtin.assert:
+        that:
+          - crowdsec_lua_module | length > 0
+          - crowdsec_lua_path | length > 10
+        fail_msg: "The Nginx bouncer package has no CrowdSec Lua module."
+
+    - name: Read installed Nginx bouncer configuration
+      ansible.builtin.slurp:
+        src: /etc/crowdsec/bouncers/crowdsec-nginx-bouncer.conf
+      register: package_bouncer_config
+      no_log: true
+
+    - name: Check for a previously managed bouncer key
+      ansible.builtin.stat:
+        path: /etc/crowdsec/bouncers/crowdsec-nginx-bouncer.conf.local
+      register: local_bouncer_config
+
+    - name: Read the previously managed bouncer key
+      ansible.builtin.slurp:
+        src: /etc/crowdsec/bouncers/crowdsec-nginx-bouncer.conf.local
+      register: saved_bouncer_config
+      when: local_bouncer_config.stat.exists
+      no_log: true
+
+    - name: Select an existing package or lab bouncer key
+      ansible.builtin.set_fact:
+        crowdsec_bouncer_key: >-
+          {{ ((saved_bouncer_config.content | default('') | b64decode)
+              ~ '\n' ~ (package_bouncer_config.content | b64decode))
+             | regex_findall('(?m)^API_KEY=(\S+)\s*$') | first | default('') }}
+      no_log: true
+
+    - name: Create a local bouncer registration when the package has none
+      ansible.builtin.command:
+        argv:
+          - cscli
+          - bouncers
+          - add
+          - "{{ crowdsec_bouncer_name }}"
+      register: created_bouncer
+      when: crowdsec_bouncer_key | length == 0
+      changed_when: created_bouncer.rc == 0
+      no_log: true
+
+    - name: Read the generated bouncer key
+      ansible.builtin.set_fact:
+        crowdsec_bouncer_key: >-
+          {{ (created_bouncer.stdout ~ '\n' ~ created_bouncer.stderr)
+             | regex_findall('(?m)^\s*([A-Za-z0-9+/]{24,})\s*$')
+             | first | default('') }}
+      when: created_bouncer is changed
+      no_log: true
+
+    - name: Require an API key for the Nginx bouncer
+      ansible.builtin.assert:
+        that:
+          - crowdsec_bouncer_key | length >= 24
+        fail_msg: "CrowdSec did not provide a usable Nginx bouncer API key."
+      no_log: true
+
+    - name: Configure the bouncer for the local API
+      ansible.builtin.template:
+        src: crowdsec-nginx-bouncer.conf.local.j2
+        dest: /etc/crowdsec/bouncers/crowdsec-nginx-bouncer.conf.local
+        owner: root
+        group: root
+        mode: "0600"
+      no_log: true
+      notify: Reload Nginx
+
+    - name: Remove the Central API client from the base configuration
+      ansible.builtin.command:
+        argv:
+          - python3
+          - -c
+          - |
+            from pathlib import Path
+            import shutil, yaml
+            p = Path('/etc/crowdsec/config.yaml')
+            config = yaml.safe_load(p.read_text())
+            server = config.get('api', {}).get('server', {})
+            if 'online_client' in server:
+                backup = p.with_name('config.yaml.before-offline-repair')
+                if not backup.exists():
+                    shutil.copy2(p, backup)
+                del server['online_client']
+                p.write_text(yaml.safe_dump(config, sort_keys=False))
+                print('REMOVED')
+      register: crowdsec_disable_capi
+      changed_when: "'REMOVED' in crowdsec_disable_capi.stdout"
+      notify: Restart CrowdSec
+
+    - name: Configure local-only CrowdSec API and telemetry settings
+      ansible.builtin.template:
+        src: config.yaml.local.j2
+        dest: /etc/crowdsec/config.yaml.local
+        owner: root
+        group: root
+        mode: "0640"
+      notify: Restart CrowdSec
+
+    - name: Check the pinned CrowdSec Hub snapshot checksum
+      ansible.builtin.stat:
+        path: "{{ crowdsec_hub_index_file }}"
+        checksum_algorithm: sha256
+      register: crowdsec_hub_snapshot
+
+    - name: Require the documented CrowdSec Hub snapshot
+      ansible.builtin.assert:
+        that:
+          - crowdsec_hub_snapshot.stat.exists
+          - crowdsec_hub_snapshot.stat.checksum == crowdsec_hub_index_sha256
+        fail_msg: "The pinned CrowdSec Hub snapshot is missing or has changed."
+
+    - name: Install the pinned CrowdSec Hub index
+      ansible.builtin.copy:
+        src: "{{ crowdsec_hub_index_file }}"
+        dest: /etc/crowdsec/hub/.index.json
+        owner: root
+        group: root
+        mode: "0644"
+
+    - name: List currently installed CrowdSec collections
+      ansible.builtin.command:
+        argv: [cscli, collections, list, -o, json]
+      register: crowdsec_collections
+      changed_when: false
+
+    - name: Install the CrowdSec Nginx collection when absent
+      ansible.builtin.command:
+        argv: [cscli, collections, install, "{{ crowdsec_collection }}"]
+      when: >-
+        ((crowdsec_collections.stdout | from_json)['collections']
+        | selectattr('name', 'equalto', crowdsec_collection)
+        | list | length) == 0
+      changed_when: true
+      notify: Restart CrowdSec
+
+    - name: Remove broad generated acquisitions from the dedicated HTTP lab
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: absent
+      loop:
+        - /etc/crowdsec/acquis.yaml
+        - /etc/crowdsec/acquis.d/setup.nginx.yaml
+        - /etc/crowdsec/acquis.d/setup.linux.yaml
+        - /etc/crowdsec/acquis.d/setup.sshd.yaml
+      notify: Restart CrowdSec
+
+    - name: List installed CrowdSec parsers
+      ansible.builtin.command:
+        argv: [cscli, parsers, list, -o, json]
+      register: crowdsec_parsers
+      changed_when: false
+
+    - name: Ensure the raw and non-syslog parser is installed
+      ansible.builtin.command:
+        argv: [cscli, parsers, install, crowdsecurity/syslog-logs]
+      when: >-
+        ((crowdsec_parsers.stdout | from_json)['parsers']
+        | selectattr('name', 'equalto', 'crowdsecurity/syslog-logs')
+        | list | length) == 0
+      changed_when: true
+      notify: Restart CrowdSec
+
+    - name: Ensure the Nginx log parser is installed
+      ansible.builtin.command:
+        argv: [cscli, parsers, install, crowdsecurity/nginx-logs]
+      when: "'crowdsecurity/nginx-logs' not in crowdsec_parsers.stdout"
+      changed_when: true
+      notify: Restart CrowdSec
+
+    - name: Ensure the whitelist parser is installed
+      ansible.builtin.command:
+        argv: [cscli, parsers, install, crowdsecurity/whitelists]
+      when: "'crowdsecurity/whitelists' not in crowdsec_parsers.stdout"
+      changed_when: true
+      notify: Restart CrowdSec
+
+    - name: List installed CrowdSec scenarios
+      ansible.builtin.command:
+        argv: [cscli, scenarios, list, -o, json]
+      register: crowdsec_scenarios
+      changed_when: false
+
+    - name: Remove HTTP scenarios outside this lab scope
+      ansible.builtin.command:
+        argv: [cscli, scenarios, remove, "{{ item.name }}", --force]
+      loop: "{{ (crowdsec_scenarios.stdout | from_json)['scenarios'] }}"
+      when: item.name not in crowdsec_required_scenario_names
+      changed_when: true
+      notify: Restart CrowdSec
+
+    - name: Refresh the installed CrowdSec scenario list
+      ansible.builtin.command:
+        argv: [cscli, scenarios, list, -o, json]
+      register: crowdsec_scenarios
+      changed_when: false
+
+    - name: Ensure required HTTP scenarios are installed
+      ansible.builtin.command:
+        argv: [cscli, scenarios, install, "{{ item }}"]
+      loop: "{{ crowdsec_required_scenarios }}"
+      when: >-
+        ((crowdsec_scenarios.stdout | from_json)['scenarios']
+        | selectattr('name', 'equalto', item)
+        | list | length) == 0
+      changed_when: true
+      notify: Restart CrowdSec
+
+    - name: Ensure the CrowdSec SQLi pattern data directory exists
+      ansible.builtin.file:
+        path: /var/lib/crowdsec/data
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Install the pinned CrowdSec SQLi pattern data
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/files/crowdsec-sqli/sqli_probe_patterns.txt"
+        dest: /var/lib/crowdsec/data/sqli_probe_patterns.txt
+        owner: root
+        group: root
+        mode: "0644"
+      register: crowdsec_sqli_patterns
+      notify: Restart CrowdSec
+
+    - name: Verify the pinned CrowdSec SQLi pattern data
+      ansible.builtin.stat:
+        path: /var/lib/crowdsec/data/sqli_probe_patterns.txt
+        checksum_algorithm: sha256
+      register: crowdsec_sqli_patterns_state
+
+    - name: Require the documented CrowdSec SQLi pattern data
+      ansible.builtin.assert:
+        that:
+          - crowdsec_sqli_patterns_state.stat.checksum == crowdsec_sqli_patterns_sha256
+        fail_msg: "CrowdSec SQLi pattern data does not match the pinned Hub content."
+
+    - name: Ensure the CrowdSec scenario directory exists
+      ansible.builtin.file:
+        path: /etc/crowdsec/scenarios
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Install the pinned CrowdSec SQLi probing scenario offline
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/files/crowdsec-sqli/http-sqli-probbing-detection.yaml"
+        dest: /etc/crowdsec/scenarios/http-sqli-probbing-detection.yaml
+        owner: root
+        group: root
+        mode: "0640"
+      notify: Restart CrowdSec
+
+    - name: Verify the pinned CrowdSec SQLi scenario checksum
+      ansible.builtin.stat:
+        path: /etc/crowdsec/scenarios/http-sqli-probbing-detection.yaml
+        checksum_algorithm: sha256
+      register: crowdsec_sqli_scenario_state
+
+    - name: Require the documented CrowdSec SQLi scenario
+      ansible.builtin.assert:
+        that:
+          - crowdsec_sqli_scenario_state.stat.checksum == crowdsec_sqli_scenario_yaml_sha256
+        fail_msg: "CrowdSec SQLi scenario does not match the pinned Hub content."
+
+    - name: Remove retired AppSec configuration
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: absent
+      loop:
+        - /etc/crowdsec/acquis.d/appsec.yaml
+        - /etc/crowdsec/appsec-configs/custom
+        - /etc/crowdsec/appsec-rules
+      notify: Restart CrowdSec
+
+    - name: Remove the retired static canary file
+      ansible.builtin.file:
+        path: /var/www/crowdsec-lab/public/appsec-canary.txt
+        state: absent
+
+    - name: Remove the retired AppSec URL from the Nginx bouncer
+      ansible.builtin.lineinfile:
+        path: "{{ item }}"
+        regexp: '^APPSEC_URL='
+        state: absent
+      loop:
+        - /etc/crowdsec/bouncers/crowdsec-nginx-bouncer.conf
+        - /etc/crowdsec/bouncers/crowdsec-nginx-bouncer.conf.local
+      notify: Reload Nginx
+
+    - name: Configure the Nginx log acquisition
+      ansible.builtin.template:
+        src: nginx-lab-acquisition.yaml.j2
+        dest: /etc/crowdsec/acquis.d/nginx-lab.yaml
+        owner: root
+        group: root
+        mode: "0640"
+      notify: Restart CrowdSec
+
+    - name: Replace the default private-network whitelist for this dedicated lab
+      ansible.builtin.template:
+        src: whitelists.yaml.j2
+        dest: /etc/crowdsec/parsers/s02-enrich/whitelists.yaml
+        owner: root
+        group: root
+        mode: "0640"
+      notify: Restart CrowdSec
+
+    - name: Add the short lab-only remediation profile
+      ansible.builtin.template:
+        src: profiles.yaml.local.j2
+        dest: /etc/crowdsec/profiles.yaml.local
+        owner: root
+        group: root
+        mode: "0640"
+      notify: Restart CrowdSec
+
+    - name: Create the Nginx site and log directories
+      ansible.builtin.file:
+        path: "{{ item.path }}"
+        state: directory
+        owner: "{{ item.owner }}"
+        group: "{{ item.group }}"
+        mode: "{{ item.mode }}"
+      loop:
+        - { path: /var/www/crowdsec-lab/public, owner: root, group: root, mode: "0755" }
+        - { path: /var/www/crowdsec-lab/private, owner: root, group: root, mode: "0755" }
+        - { path: /etc/crowdsec-lab, owner: root, group: root, mode: "0755" }
+        - { path: /etc/crowdsec-lab/vendor, owner: root, group: root, mode: "0755" }
+        - { path: /var/lib/crowdsec-lab, owner: root, group: root, mode: "0700" }
+        - { path: /etc/nginx/snippets, owner: root, group: root, mode: "0755" }
+        - { path: /etc/systemd/system/nginx.service.d, owner: root, group: root, mode: "0755" }
+        - { path: /var/log/nginx, owner: root, group: adm, mode: "0750" }
+
+    - name: Create lab logs before CrowdSec loads its acquisition
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: touch
+        owner: root
+        group: adm
+        mode: "0640"
+        access_time: preserve
+        modification_time: preserve
+      loop:
+        - /var/log/nginx/lab-access.log
+        - /var/log/nginx/lab-error.log
+      notify: Restart CrowdSec
+
+    - name: Create the lab password file on first install
+      ansible.builtin.shell: "printf '%s\\n' \"$LAB_PASSWORD\" | htpasswd -c -Bi -C 10 /etc/nginx/crowdsec-lab.htpasswd labuser"
+      args:
+        creates: /etc/nginx/crowdsec-lab.htpasswd
+      environment:
+        LAB_PASSWORD: "{{ lab_password }}"
+      no_log: true
+      when: not lab_htpasswd.stat.exists
+
+    - name: Protect the password hash file
+      ansible.builtin.file:
+        path: /etc/nginx/crowdsec-lab.htpasswd
+        owner: root
+        group: www-data
+        mode: "0640"
+
+    - name: Install public web page
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/../web/index.html"
+        dest: /var/www/crowdsec-lab/public/index.html
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Reload Nginx
+
+    - name: Enable PHP-FPM before serving the profile
+      ansible.builtin.systemd:
+        name: "php{{ lab_php_version }}-fpm.service"
+        enabled: true
+        state: started
+
+    - name: Install private web page
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/../web/private/index.html"
+        dest: /var/www/crowdsec-lab/private/index.html
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Reload Nginx
+
+    - name: Check for the package-provided Nginx bouncer configuration
+      ansible.builtin.stat:
+        path: /etc/nginx/conf.d/crowdsec_nginx.conf
+      register: vendor_bouncer_config
+
+    - name: Preserve the package-provided Nginx bouncer configuration
+      ansible.builtin.copy:
+        src: /etc/nginx/conf.d/crowdsec_nginx.conf
+        dest: /etc/crowdsec-lab/vendor/crowdsec_nginx.conf
+        remote_src: true
+        owner: root
+        group: root
+        mode: "0600"
+        force: false
+      when: vendor_bouncer_config.stat.exists
+
+    - name: Configure the Nginx CrowdSec global Lua hooks
+      ansible.builtin.template:
+        src: crowdsec_nginx.conf.j2
+        dest: /etc/nginx/conf.d/crowdsec_nginx.conf
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Reload Nginx
+
+    - name: Configure the isolated Nginx lab site
+      ansible.builtin.template:
+        src: crowdsec-lab-site.conf.j2
+        dest: /etc/nginx/sites-available/crowdsec-lab
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Reload Nginx
+
+    - name: Enable the lab Nginx site
+      ansible.builtin.file:
+        src: /etc/nginx/sites-available/crowdsec-lab
+        dest: /etc/nginx/sites-enabled/crowdsec-lab
+        state: link
+      notify: Reload Nginx
+
+    - name: Disable the Ubuntu default Nginx site
+      ansible.builtin.file:
+        path: /etc/nginx/sites-enabled/default
+        state: absent
+      notify: Reload Nginx
+
+    - name: Install the baseline Nginx bouncer snippet
+      ansible.builtin.copy:
+        dest: /etc/nginx/snippets/crowdsec-lab-baseline.conf
+        content: "# Baseline mode: no remediation hook in this lab location.\n"
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Reload Nginx
+
+    - name: Install the protected Nginx bouncer snippet
+      ansible.builtin.copy:
+        dest: /etc/nginx/snippets/crowdsec-lab-protect.conf
+        content: |
+          access_by_lua_block {
+              local cs = require "crowdsec"
+              cs.Allow(ngx.var.remote_addr)
+          }
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Reload Nginx
+
+    - name: Set the default mode to protected
+      ansible.builtin.file:
+        src: /etc/nginx/snippets/crowdsec-lab-protect.conf
+        dest: /etc/nginx/snippets/crowdsec-lab-mode.conf
+        state: link
+      notify: Reload Nginx
+
+    - name: Write lab network settings
+      ansible.builtin.template:
+        src: lab.conf.j2
+        dest: /etc/crowdsec-lab/lab.conf
+        owner: root
+        group: root
+        mode: "0644"
+
+    - name: Install the lab controller
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/../scripts/lab.sh"
+        dest: /usr/local/sbin/crowdsec-lab
+        owner: root
+        group: root
+        mode: "0750"
+      notify: Reload systemd
+
+    - name: Disable host IP forwarding on this dedicated VM
+      ansible.builtin.copy:
+        dest: /etc/sysctl.d/90-crowdsec-lab.conf
+        owner: root
+        group: root
+        mode: "0644"
+        content: "net.ipv4.ip_forward = 0\n"
+
+    - name: Apply disabled host IP forwarding before creating namespaces
+      ansible.builtin.command:
+        argv: [sysctl, --write, net.ipv4.ip_forward=0]
+      changed_when: false
+
+    - name: Install the persistent isolated lab network unit
+      ansible.builtin.template:
+        src: crowdsec-lab-network.service.j2
+        dest: /etc/systemd/system/crowdsec-lab-network.service
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Reload systemd
+
+    - name: Order Nginx after the lab bridge
+      ansible.builtin.template:
+        src: nginx-lab-network.conf.j2
+        dest: /etc/systemd/system/nginx.service.d/crowdsec-lab-network.conf
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Reload systemd
+
+    - name: Keep package log rotation separate from lab logs
+      ansible.builtin.template:
+        src: nginx-package-logrotate.j2
+        dest: /etc/logrotate.d/nginx
+        owner: root
+        group: root
+        mode: "0644"
+
+    - name: Disable automatic Hub updates for the offline version-locked lab
+      ansible.builtin.systemd:
+        name: crowdsec-hubupdate.timer
+        enabled: false
+        state: stopped
+
+    - name: Create the CrowdSec service override directory
+      ansible.builtin.file:
+        path: /etc/systemd/system/crowdsec.service.d
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Allow the slow offline config check to finish on the small VM
+      ansible.builtin.template:
+        src: crowdsec-start-timeout.conf.j2
+        dest: /etc/systemd/system/crowdsec.service.d/startup-timeout.conf
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Restart CrowdSec
+
+    - name: Reload systemd after installing the CrowdSec service override
+      ansible.builtin.systemd:
+        daemon_reload: true
+
+    - name: Install one-month Nginx lab log rotation
+      ansible.builtin.template:
+        src: crowdsec-lab-logrotate.j2
+        dest: /etc/logrotate.d/crowdsec-lab-nginx
+        owner: root
+        group: root
+        mode: "0644"
+
+    - name: Start the isolated lab network at boot
+      ansible.builtin.systemd:
+        name: crowdsec-lab-network.service
+        enabled: true
+        state: started
+        daemon_reload: true
+
+    - name: Restart CrowdSec and reload Nginx after configuration changes
+      ansible.builtin.meta: flush_handlers
+
+    - name: Validate Nginx before enabling it
+      ansible.builtin.command:
+        argv: [nginx, -t]
+      changed_when: false
+
+    - name: Enable CrowdSec and Nginx services
+      ansible.builtin.systemd:
+        name: "{{ item }}"
+        enabled: true
+        state: started
+      loop:
+        - crowdsec.service
+        - nginx.service
+
+  handlers:
+    - name: Update GRUB
+      ansible.builtin.command: update-grub
+      changed_when: true
+
+    - name: Restart CrowdSec
+      ansible.builtin.systemd:
+        name: crowdsec.service
+        state: restarted
+
+    - name: Reload Nginx
+      ansible.builtin.shell: "nginx -t && systemctl reload-or-restart nginx.service"
+      changed_when: true
+
+    - name: Reload systemd
+      ansible.builtin.systemd:
+        daemon_reload: true

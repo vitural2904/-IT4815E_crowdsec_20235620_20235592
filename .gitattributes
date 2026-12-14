@@ -1,0 +1,10 @@
+*.sh text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.j2 text eol=lf
+*.md text eol=lf
+*.html text eol=lf
+*.json -text
+*.txt -text
+*.jpg binary
+ansible/files/crowdsec-hub/.index.json binary

@@ -1,0 +1,39 @@
+# Runtime secrets and local lab state
+.env
+*.vault
+*.key
+*.pem
+*.htpasswd
+.venv/
+__pycache__/
+
+# Real evidence is local. Keep only evidence/README.md in Git.
+evidence/*
+!evidence/README.md
+
+# Generated snapshots and lock records
+docs/versions.lock.generated.md
+*.swp
+*~
+
+# Private workspace and generated deliverables
+/github-main/
+/submission/
+.env.*
+!.env.example
+*.pfx
+*.p12
+*.kdbx
+*.retry
+*.log
+*.vdi
+*.ova
+*.vmdk
+*.vbox*
+*.mp4
+*.mkv
+~$*
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

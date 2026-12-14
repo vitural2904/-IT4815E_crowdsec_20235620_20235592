@@ -1,0 +1,25 @@
+server {
+    listen {{ lab_gateway }}:{{ web_port }};
+    listen {{ lab_hostonly_ip }}:{{ web_port }};
+    server_name _;
+
+    root /var/www/crowdsec-lab/public;
+    index index.html;
+    access_log /var/log/nginx/lab-access.log combined;
+    error_log /var/log/nginx/lab-error.log info;
+    server_tokens off;
+
+    location / {
+        include /etc/nginx/snippets/crowdsec-lab-mode.conf;
+        try_files $uri $uri/ =404;
+    }
+
+    location ^~ /private/ {
+        root /var/www/crowdsec-lab;
+        auth_basic "CrowdSec isolated lab";
+        auth_basic_user_file /etc/nginx/crowdsec-lab.htpasswd;
+        include /etc/nginx/snippets/crowdsec-lab-mode.conf;
+        try_files $uri $uri/ =404;
+    }
+    location ~ \.php$ { return 404; }
+}
