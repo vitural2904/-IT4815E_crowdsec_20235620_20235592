@@ -1,0 +1,6 @@
+status	name
+PASS	Chụp decision nền
+PASS	Chụp alert nền
+FAIL	Lỗi trước ca chạy
+FAIL	runner
+PASS	Hash cấu hình và rule

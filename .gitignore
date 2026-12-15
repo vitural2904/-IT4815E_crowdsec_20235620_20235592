@@ -7,7 +7,7 @@
 .venv/
 __pycache__/
 
-# Real evidence is local. Keep only evidence/README.md in Git.
+# Ignore new raw evidence by default. Reviewed exports are tracked explicitly.
 evidence/*
 !evidence/README.md
 

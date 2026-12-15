@@ -1,0 +1,19 @@
+TCVN evidence package — setup checks
+Run ID: TCVN-20261214
+Purpose: confirm guest time and isolate both VMs before scenarios.
+NTP: NoCrowdSec synchronized at 2026-12-14T14:48:13Z. CrowdSec synchronized at 2026-12-14T14:59:42Z. NAT disconnected after sync.
+
+VM: NoCrowdSec | host-only guest 192.168.117.3
+NIC 1: nat; cable=off
+NIC 2: hostonly; cable=on
+Host-only host: 192.168.117.1
+Result: PASS — no bridged adapter or connected NAT path.
+
+VM: CrowdSec | host-only guest 192.168.117.2
+NIC 1: nat; cable=off
+NIC 2: hostonly; cable=on
+Host-only host: 192.168.117.1
+Result: PASS — no bridged adapter or connected NAT path.
+
+NAT was on only for NTP setup. It was off before each attack run.
+These checks support run integrity. They do not claim a TCVN control by themselves.

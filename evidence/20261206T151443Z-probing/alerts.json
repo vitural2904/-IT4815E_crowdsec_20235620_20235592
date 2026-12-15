@@ -1,0 +1,22 @@
+[
+  {
+    "id": 3,
+    "created_at": "2026-12-06T15:15:47Z",
+    "scenario": "crowdsecurity/http-probing",
+    "events_count": 11,
+    "start_at": "2026-12-06T15:15:43Z",
+    "stop_at": "2026-12-06T15:15:46Z",
+    "simulated": false,
+    "remediation": true
+  },
+  {
+    "id": 2,
+    "created_at": "2026-12-06T15:13:38Z",
+    "scenario": "crowdsecurity/http-generic-bf",
+    "events_count": 6,
+    "start_at": "2026-12-06T15:13:33Z",
+    "stop_at": "2026-12-06T15:13:37Z",
+    "simulated": false,
+    "remediation": true
+  }
+]

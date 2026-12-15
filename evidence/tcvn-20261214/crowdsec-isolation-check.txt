@@ -1,0 +1,8 @@
+VM: CrowdSec
+State: running
+Expected guest IPv4: 192.168.117.2
+NIC 1: nat; cable=off
+NIC 2: hostonly; cable=on
+Host-only host IPv4: 192.168.117.1
+DHCP on VirtualBox Host-Only Ethernet Adapter #3: server=192.168.117.254; pool=192.168.117.4-192.168.117.253
+PASS: no bridged adapter or connected NAT path.

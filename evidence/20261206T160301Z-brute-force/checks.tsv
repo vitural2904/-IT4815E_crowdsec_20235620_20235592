@@ -1,0 +1,11 @@
+status	name
+PASS	Chụp decision nền
+PASS	Chụp alert nền
+PASS	B trước ca thử
+PASS	Lượt sai mật khẩu
+PASS	Alert brute force
+SKIP	Decision brute force
+PASS	Baseline chưa thực thi ban
+PASS	Baseline vẫn cho mật khẩu đúng
+PASS	B vẫn truy cập được
+PASS	Hash cấu hình và rule

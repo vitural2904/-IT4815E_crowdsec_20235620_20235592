@@ -1,0 +1,39 @@
+{
+  "case": "expiry",
+  "mode": "protect",
+  "status": "PASS",
+  "checks": [
+    {
+      "status": "PASS",
+      "name": "B trước ca thử"
+    },
+    {
+      "status": "PASS",
+      "name": "Lượt sai mật khẩu"
+    },
+    {
+      "status": "PASS",
+      "name": "Alert brute force"
+    },
+    {
+      "status": "PASS",
+      "name": "Decision brute force"
+    },
+    {
+      "status": "PASS",
+      "name": "Bouncer chặn trang công khai"
+    },
+    {
+      "status": "PASS",
+      "name": "Bouncer chặn trang riêng sau xác thực"
+    },
+    {
+      "status": "PASS",
+      "name": "B vẫn truy cập được"
+    },
+    {
+      "status": "PASS",
+      "name": "Ban tự hết hạn"
+    }
+  ]
+}

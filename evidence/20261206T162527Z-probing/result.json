@@ -1,0 +1,39 @@
+{
+  "case": "probing",
+  "mode": "protect",
+  "status": "PASS",
+  "checks": [
+    {
+      "status": "PASS",
+      "name": "Chụp decision nền"
+    },
+    {
+      "status": "PASS",
+      "name": "Chụp alert nền"
+    },
+    {
+      "status": "PASS",
+      "name": "Dò đường dẫn"
+    },
+    {
+      "status": "PASS",
+      "name": "Alert probing"
+    },
+    {
+      "status": "PASS",
+      "name": "Decision probing"
+    },
+    {
+      "status": "PASS",
+      "name": "Bouncer chặn sau probing"
+    },
+    {
+      "status": "PASS",
+      "name": "B vẫn truy cập được"
+    },
+    {
+      "status": "PASS",
+      "name": "Hash cấu hình và rule"
+    }
+  ]
+}

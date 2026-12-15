@@ -1,0 +1,5 @@
+status	name
+PASS	Trang công khai
+PASS	Mật khẩu sai
+FAIL	Mật khẩu đúng
+FAIL	Parser nhận auth_fail

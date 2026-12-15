@@ -1,0 +1,15 @@
+{
+  "case": "brute-force",
+  "mode": "protect",
+  "status": "FAIL",
+  "checks": [
+    {
+      "status": "FAIL",
+      "name": "runner"
+    },
+    {
+      "status": "FAIL",
+      "name": "Hash cấu hình và rule"
+    }
+  ]
+}

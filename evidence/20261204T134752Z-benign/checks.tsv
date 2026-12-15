@@ -1,0 +1,8 @@
+status	name
+PASS	Tải người dùng thường
+PASS	Một mật khẩu sai
+PASS	Mật khẩu đúng
+PASS	Một lỗi 404
+PASS	Hai lỗi 404
+PASS	Không ban người dùng thường
+PASS	B truy cập sau theo dõi

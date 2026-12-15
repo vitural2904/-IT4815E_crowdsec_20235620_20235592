@@ -1,0 +1,7 @@
+status	name
+PASS	Chụp decision nền
+PASS	Chụp alert nền
+PASS	Trang công khai
+PASS	Mật khẩu sai
+PASS	Mật khẩu đúng
+PASS	Parser nhận auth_fail

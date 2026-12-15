@@ -1,0 +1,11 @@
+{
+  "case": "brute-force",
+  "mode": "baseline",
+  "status": "FAIL",
+  "checks": [
+    {
+      "status": "FAIL",
+      "name": "runner"
+    }
+  ]
+}

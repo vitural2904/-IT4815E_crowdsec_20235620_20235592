@@ -1,0 +1,21 @@
+TCVN 11930:2017 — CrowdSec log and monitoring snapshot
+Run ID: TCVN-20261214-crowdsec
+Capture: 2026-12-14 15:09 UTC
+Target: CrowdSec / 192.168.117.2
+Services: Nginx, CrowdSec, PHP-FPM active
+
+ID 105 | 192.168.117.1 | crowdsecurity/http-generic-bf | ban
+ID 106 | 192.168.117.1 | crowdsecurity/http-generic-bf | ban
+ID 107 | 192.168.117.1 | crowdsecurity/http-probing | ban
+ID 108 | 192.168.117.1 | crowdsecurity/http-sensitive-files | ban
+ID 109 | 192.168.117.1 | crowdsecurity/http-path-traversal-probing | ban
+ID 110 | 192.168.117.1 | crowdsecurity/http-probing | ban
+ID 111 | 192.168.117.1 | crowdsecurity/http-sqli-probbing-detection | ban
+
+Nginx access log: 62 lines read; 62 parsed; 88 poured to buckets.
+Nginx error log: 85 read; 23 parsed; 62 unparsed.
+
+
+
+
+No active decisions after test cleanup.

@@ -1,0 +1,47 @@
+{
+  "case": "brute-force",
+  "mode": "protect",
+  "status": "PASS",
+  "checks": [
+    {
+      "status": "PASS",
+      "name": "Chụp decision nền"
+    },
+    {
+      "status": "PASS",
+      "name": "Chụp alert nền"
+    },
+    {
+      "status": "PASS",
+      "name": "B trước ca thử"
+    },
+    {
+      "status": "PASS",
+      "name": "Lượt sai mật khẩu"
+    },
+    {
+      "status": "PASS",
+      "name": "Alert brute force"
+    },
+    {
+      "status": "PASS",
+      "name": "Decision brute force"
+    },
+    {
+      "status": "PASS",
+      "name": "Bouncer chặn trang công khai"
+    },
+    {
+      "status": "PASS",
+      "name": "Bouncer chặn trang riêng sau xác thực"
+    },
+    {
+      "status": "PASS",
+      "name": "B vẫn truy cập được"
+    },
+    {
+      "status": "PASS",
+      "name": "Hash cấu hình và rule"
+    }
+  ]
+}

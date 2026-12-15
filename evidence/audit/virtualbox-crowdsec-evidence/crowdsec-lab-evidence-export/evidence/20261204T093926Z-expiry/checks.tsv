@@ -1,0 +1,9 @@
+status	name
+PASS	B trước ca thử
+PASS	Lượt sai mật khẩu
+PASS	Alert brute force
+PASS	Decision brute force
+PASS	Bouncer chặn trang công khai
+PASS	Bouncer chặn trang riêng sau xác thực
+PASS	B vẫn truy cập được
+FAIL	Ban tự hết hạn

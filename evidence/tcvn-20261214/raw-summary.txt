@@ -1,0 +1,15 @@
+RUN ID: TCVN-20261214-raw
+Target: NoCrowdSec / 192.168.117.3
+Time: 2026-12-14 14:48:38–14:49:46 UTC
+Network: host-only only; NAT cable off; isolation check PASS
+
+Results from the live five-case run:
+Public page: HTTP 200
+Hydra baseline: synthetic weak demo credential accepted; exit 0
+Endpoint discovery: Gobuster exit 0
+Sensitive-file discovery: Gobuster exit 0
+Path traversal: synthetic fixture responses returned HTTP 200
+SQLi baseline: 3 synthetic rows returned by the deliberately vulnerable raw target
+Script result: Exit code 0 — PASS
+
+Use: baseline comparator. This does not prove a protected control.

@@ -1,0 +1,15 @@
+TCVN 11930:2017 — protected five-case run
+Run ID: TCVN-20261214-crowdsec
+Target: CrowdSec / 192.168.117.2
+Start: 2026-12-14 14:59:56 UTC | Finish: 2026-12-14 15:07:56 UTC
+Network: host-only only; NAT cable off; isolation check PASS
+
+Brute force: alert crowdsecurity/http-generic-bf; ban; public page 403; Hydra found no password.
+Endpoint probing: alert crowdsecurity/http-probing; ban; 300-path scan blocked with 403.
+Sensitive files: alert crowdsecurity/http-sensitive-files; ban; planted and missing paths return uniform 403.
+Path traversal: alert crowdsecurity/http-path-traversal-probing; ban; public page and variants return 403.
+SQLi: 18 probes; endpoint returned no synthetic data; alert crowdsecurity/http-sqli-probbing-detection; ban; 403.
+Valid user: homepage 200; private pages 403; no fixture data leaked.
+Cleanup: test decisions cleared; valid user homepage 200.
+
+Full run result: Exit code 0 — PASS

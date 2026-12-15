@@ -1,0 +1,7 @@
+status	name
+PASS	Decision trước gỡ
+PASS	Chụp decision nền
+PASS	Chụp alert nền
+PASS	Gỡ decision
+PASS	B vẫn truy cập được
+PASS	Hash cấu hình và rule

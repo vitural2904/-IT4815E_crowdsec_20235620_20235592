@@ -1,0 +1,8 @@
+{
+  "run_id": "20261206T085602Z-sanity",
+  "case": "sanity",
+  "mode": "protect",
+  "started_at_utc": "2026-12-06T08:56:04.070517+00:00",
+  "os_release": "Ubuntu 24.04",
+  "crowdsec_package": "1.8.2"
+}

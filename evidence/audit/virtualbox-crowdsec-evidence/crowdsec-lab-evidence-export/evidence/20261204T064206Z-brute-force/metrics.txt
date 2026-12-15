@@ -1,0 +1,123 @@
+UTC: 2026-12-04T06:43:23+00:00
+
+CrowdSec metrics:
++------------------------------------------------------------------------------------------------------------------------------+
+| Acquisition Metrics                                                                                                          |
++------------------------------------+------------+--------------+----------------+------------------------+-------------------+
+| Source                             | Lines read | Lines parsed | Lines unparsed | Lines poured to bucket | Lines whitelisted |
++------------------------------------+------------+--------------+----------------+------------------------+-------------------+
+| file:/var/log/kern.log             | 12         | -            | 12             | -                      | -                 |
+| file:/var/log/nginx/error.log      | 2          | -            | 2              | -                      | -                 |
+| file:/var/log/nginx/lab-access.log | 35         | 35           | -              | 5                      | -                 |
+| file:/var/log/nginx/lab-error.log  | 23         | 23           | -              | 25                     | -                 |
+| file:/var/log/syslog               | 67         | -            | 67             | -                      | -                 |
++------------------------------------+------------+--------------+----------------+------------------------+-------------------+
++---------------------------------------+
+| Local API Alerts                      |
++-------------------------------+-------+
+| Reason                        | Count |
++-------------------------------+-------+
+| crowdsecurity/http-generic-bf | 5     |
++-------------------------------+-------+
++--------------------+
+| Bouncer Metrics (c |
+| rowdsec-lab-nginx) |
+| since 2026-12-04 0 |
+| 4:51:45 +0000 UTC  |
++--------+-----------+
+| Origin | processed |
+|        |  request  |
++--------+-----------+
+|  Total |         2 |
++--------+-----------+
++-----------------------------------------------------------+
+| Local API Decisions                                       |
++-------------------------------+----------+--------+-------+
+| Reason                        | Origin   | Action | Count |
++-------------------------------+----------+--------+-------+
+| crowdsecurity/http-generic-bf | crowdsec | ban    | 1     |
++-------------------------------+----------+--------+-------+
++--------------------------------------+
+| Local API Metrics                    |
++----------------------+--------+------+
+| Route                | Method | Hits |
++----------------------+--------+------+
+| /v1/alerts           | GET    | 11   |
+| /v1/alerts           | POST   | 1    |
+| /v1/decisions        | DELETE | 2    |
+| /v1/decisions/stream | GET    | 206  |
+| /v1/heartbeat        | GET    | 7    |
+| /v1/usage-metrics    | POST   | 1    |
+| /v1/watchers/login   | POST   | 14   |
++----------------------+--------+------+
++-----------------------------------------------------------+
+| Local API Bouncers Metrics                                |
++--------------------+----------------------+--------+------+
+| Bouncer            | Route                | Method | Hits |
++--------------------+----------------------+--------+------+
+| crowdsec-lab-nginx | /v1/decisions/stream | GET    | 206  |
++--------------------+----------------------+--------+------+
++----------------------------------------------------------------------------------+
+| Local API Machines Metrics                                                       |
++--------------------------------------------------+---------------+--------+------+
+| Machine                                          | Route         | Method | Hits |
++--------------------------------------------------+---------------+--------+------+
++--------------------------------------------------+---------------+--------+------+
++----------------------------------------------------------------------------+
+| Parser Metrics                                                             |
++-------------------------------------------------+------+--------+----------+
+| Parsers                                         | Hits | Parsed | Unparsed |
++-------------------------------------------------+------+--------+----------+
+| child-child-crowdsecurity/nginx-logs            | 23   | 23     | -        |
+| child-crowdsecurity/http-logs                   | 174  | 116    | 58       |
+| child-crowdsecurity/nginx-logs                  | 99   | 58     | 41       |
+| child-crowdsecurity/sshd-logs                   | 306  | -      | 306      |
+| child-crowdsecurity/sshd-success-logs           | 18   | 5      | 13       |
+| child-crowdsecurity/syslog-logs                 | 266  | 133    | 133      |
+| crowdsecurity/cdn-whitelist                     | 1    | 1      | -        |
+| crowdsecurity/dateparse-enrich                  | 63   | 63     | -        |
+| crowdsecurity/google-special-crawlers-whitelist | 1    | 1      | -        |
+| crowdsecurity/http-logs                         | 58   | 58     | -        |
+| crowdsecurity/nginx-logs                        | 61   | 58     | 3        |
+| crowdsecurity/non-syslog                        | 60   | 60     | -        |
+| crowdsecurity/public-dns-allowlist              | 63   | 63     | -        |
+| crowdsecurity/rdns                              | 1    | 1      | -        |
+| crowdsecurity/seo-bots-whitelist                | 1    | 1      | -        |
+| crowdsecurity/sshd-logs                         | 18   | -      | 18       |
+| crowdsecurity/sshd-success-logs                 | 18   | 5      | 13       |
+| crowdsecurity/syslog-logs                       | 133  | 133    | -        |
+| crowdsecurity/whitelists                        | 63   | 63     | -        |
++-------------------------------------------------+------+--------+----------+
++---------------------------------------------------------------------------------------------------------+
+| Scenario Metrics                                                                                        |
++-------------------------------------------+---------------+-----------+--------------+--------+---------+
+| Scenario                                  | Current Count | Overflows | Instantiated | Poured | Expired |
++-------------------------------------------+---------------+-----------+--------------+--------+---------+
+| crowdsecurity/http-crawl-non_statics      | 2             | -         | 7            | 7      | 5       |
+| crowdsecurity/http-generic-bf             | 1             | 3         | 4            | 23     | -       |
+| crowdsecurity/ssh-time-based-bf           | -             | -         | 5            | -      | -       |
+| crowdsecurity/ssh-time-based-bf_user-enum | -             | -         | 5            | -      | -       |
++-------------------------------------------+---------------+-----------+--------------+--------+---------+
++------------------------------------------------------------------------------------------------------------+
+| Whitelist Metrics                                                                                          |
++-------------------------------------------------+-------------------------------------+------+-------------+
+| Whitelist                                       | Reason                              | Hits | Whitelisted |
++-------------------------------------------------+-------------------------------------+------+-------------+
+| crowdsecurity/cdn-whitelist                     | CDN provider                        | 1    | -           |
+| crowdsecurity/google-special-crawlers-whitelist | Google special crawlers ip range    | 1    | -           |
+| crowdsecurity/public-dns-allowlist              | public DNS server                   | 63   | -           |
+| crowdsecurity/seo-bots-whitelist                | good bots (search engine crawlers)  | 1    | -           |
+| crowdsecurity/whitelists                        | CrowdSec lab administration address | 63   | -           |
++-------------------------------------------------+-------------------------------------+------+-------------+
+
+Memory:
+               total        used        free      shared  buff/cache   available
+Mem:      2063269888   447905792  1334407168     1327104   435281920  1615364096
+Swap:              0           0           0
+
+Disk:
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda2        20G  4.5G   15G  24% /
+/dev/sda2        20G  4.5G   15G  24% /
+
+Kernel OOM messages:

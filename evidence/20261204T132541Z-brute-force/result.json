@@ -1,0 +1,35 @@
+{
+  "case": "brute-force",
+  "mode": "protect",
+  "status": "FAIL",
+  "checks": [
+    {
+      "status": "PASS",
+      "name": "B trước ca thử"
+    },
+    {
+      "status": "PASS",
+      "name": "Lượt sai mật khẩu"
+    },
+    {
+      "status": "FAIL",
+      "name": "Alert brute force"
+    },
+    {
+      "status": "FAIL",
+      "name": "Decision brute force"
+    },
+    {
+      "status": "FAIL",
+      "name": "Bouncer chặn trang công khai"
+    },
+    {
+      "status": "FAIL",
+      "name": "Bouncer chặn trang riêng sau xác thực"
+    },
+    {
+      "status": "PASS",
+      "name": "B vẫn truy cập được"
+    }
+  ]
+}

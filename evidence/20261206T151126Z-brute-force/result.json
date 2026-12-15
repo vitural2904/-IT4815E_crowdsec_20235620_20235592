@@ -1,0 +1,11 @@
+{
+  "case": "brute-force",
+  "mode": "protect",
+  "status": "INCOMPLETE",
+  "checks": [
+    {
+      "status": "PASS",
+      "name": "Chụp decision nền"
+    }
+  ]
+}

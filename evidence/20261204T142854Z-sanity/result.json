@@ -1,0 +1,31 @@
+{
+  "case": "sanity",
+  "mode": "protect",
+  "status": "PASS",
+  "checks": [
+    {
+      "status": "PASS",
+      "name": "Chụp decision nền"
+    },
+    {
+      "status": "PASS",
+      "name": "Chụp alert nền"
+    },
+    {
+      "status": "PASS",
+      "name": "Trang công khai"
+    },
+    {
+      "status": "PASS",
+      "name": "Mật khẩu sai"
+    },
+    {
+      "status": "PASS",
+      "name": "Mật khẩu đúng"
+    },
+    {
+      "status": "PASS",
+      "name": "Parser nhận auth_fail"
+    }
+  ]
+}

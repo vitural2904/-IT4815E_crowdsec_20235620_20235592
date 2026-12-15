@@ -1,0 +1,19 @@
+{
+  "case": "expiry",
+  "mode": "protect",
+  "status": "FAIL",
+  "checks": [
+    {
+      "status": "FAIL",
+      "name": "Lỗi trước ca chạy"
+    },
+    {
+      "status": "FAIL",
+      "name": "runner"
+    },
+    {
+      "status": "PASS",
+      "name": "Hash cấu hình và rule"
+    }
+  ]
+}

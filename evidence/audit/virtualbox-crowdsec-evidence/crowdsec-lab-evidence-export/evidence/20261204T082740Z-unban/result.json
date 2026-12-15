@@ -1,0 +1,19 @@
+{
+  "case": "unban",
+  "mode": "protect",
+  "status": "PASS",
+  "checks": [
+    {
+      "status": "PASS",
+      "name": "Decision trước gỡ"
+    },
+    {
+      "status": "PASS",
+      "name": "Gỡ decision"
+    },
+    {
+      "status": "PASS",
+      "name": "B vẫn truy cập được"
+    }
+  ]
+}

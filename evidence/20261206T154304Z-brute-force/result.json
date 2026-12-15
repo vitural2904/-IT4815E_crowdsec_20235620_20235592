@@ -1,0 +1,47 @@
+{
+  "case": "brute-force",
+  "mode": "baseline",
+  "status": "PASS",
+  "checks": [
+    {
+      "status": "PASS",
+      "name": "Chụp decision nền"
+    },
+    {
+      "status": "PASS",
+      "name": "Chụp alert nền"
+    },
+    {
+      "status": "PASS",
+      "name": "B trước ca thử"
+    },
+    {
+      "status": "PASS",
+      "name": "Lượt sai mật khẩu"
+    },
+    {
+      "status": "PASS",
+      "name": "Alert brute force"
+    },
+    {
+      "status": "SKIP",
+      "name": "Decision brute force"
+    },
+    {
+      "status": "PASS",
+      "name": "Baseline chưa thực thi ban"
+    },
+    {
+      "status": "PASS",
+      "name": "Baseline vẫn cho mật khẩu đúng"
+    },
+    {
+      "status": "PASS",
+      "name": "B vẫn truy cập được"
+    },
+    {
+      "status": "PASS",
+      "name": "Hash cấu hình và rule"
+    }
+  ]
+}

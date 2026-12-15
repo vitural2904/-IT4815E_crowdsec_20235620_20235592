@@ -2,7 +2,7 @@
 
 **20235620 · 20235592** · Mạng thế hệ mới · Đề tài 15
 
-[Đối chiếu TCVN](docs/tcvn-mapping.md) · [So sánh giải pháp](docs/comparison.md) · [Log trích dẫn](proof/observations.txt)
+[Đối chiếu TCVN](docs/tcvn-mapping.md) · [So sánh giải pháp](docs/comparison.md) · [Kho bằng chứng](evidence/README.md) · [Log trích dẫn](proof/observations.txt)
 
 ## Phạm vi
 

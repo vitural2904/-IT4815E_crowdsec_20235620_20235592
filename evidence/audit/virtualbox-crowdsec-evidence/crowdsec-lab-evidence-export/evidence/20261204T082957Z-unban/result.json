@@ -1,0 +1,11 @@
+{
+  "case": "unban",
+  "mode": "protect",
+  "status": "FAIL",
+  "checks": [
+    {
+      "status": "FAIL",
+      "name": "Decision trước gỡ"
+    }
+  ]
+}

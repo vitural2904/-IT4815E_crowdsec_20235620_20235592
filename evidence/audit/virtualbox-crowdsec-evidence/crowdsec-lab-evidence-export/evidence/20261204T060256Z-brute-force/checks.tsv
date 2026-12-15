@@ -1,0 +1,8 @@
+status	name
+PASS	B trước ca thử
+PASS	Lượt sai mật khẩu
+PASS	Alert brute force
+FAIL	Decision brute force
+PASS	Baseline chưa thực thi ban
+PASS	Baseline vẫn cho mật khẩu đúng
+PASS	B vẫn truy cập được

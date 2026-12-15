@@ -1,0 +1,4 @@
+utc_time,namespace,source_ip,http_status,time_seconds,curl_exit_code
+2026-12-04T05:08:59.135699712Z,ns-attack,10.77.0.11,200,0.012892,0
+2026-12-04T05:08:59.275197869Z,ns-attack,10.77.0.11,401,0.186539,0
+2026-12-04T05:08:59.583037653Z,ns-attack,10.77.0.11,404,0.345658,0

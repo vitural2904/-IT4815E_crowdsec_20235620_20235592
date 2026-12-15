@@ -1,0 +1,26 @@
+UTC: 2026-12-06T09:27:24+00:00
+
+CrowdSec metrics:
++--------------------------------------------------+
+| Bouncer Metrics (crowdsec-lab-nginx) since 2026- |
+| 12-04 12:26:55 +0000 UTC                         |
++----------------------------+---------+-----------+
+| Origin                     | dropped | processed |
+|                            | request |  request  |
++----------------------------+---------+-----------+
+| crowdsec (security engine) |      13 |         - |
++----------------------------+---------+-----------+
+|                      Total |      13 |       166 |
++----------------------------+---------+-----------+
+
+Memory:
+               total        used        free      shared  buff/cache   available
+Mem:      1007874048   404635648   310181888     1347584   442716160   603238400
+Swap:              0           0           0
+
+Disk:
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda2        20G  4.2G   15G  23% /
+/dev/sda2        20G  4.2G   15G  23% /
+
+Kernel OOM messages:

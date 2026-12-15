@@ -1,0 +1,15 @@
+{
+  "case": "sanity",
+  "mode": "protect",
+  "status": "FAIL",
+  "checks": [
+    {
+      "status": "FAIL",
+      "name": "Lỗi trước ca chạy"
+    },
+    {
+      "status": "FAIL",
+      "name": "runner"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+TCVN 11930:2017 — evidence snapshot
+Run ID: TCVN-20261214-crowdsec
+Capture UTC: 2026-12-14 15:04:17
+Target: CrowdSec / 192.168.117.2
+Runner status at capture: RUNNING
+
+Alert: ID 109 | IP 192.168.117.1 | scenario crowdsecurity/http-path-traversal-probing
+Created: 2026-12-14T15:03:39Z | decision: ban:1
+
+Active decision: ID 15098 | IP 192.168.117.1 | action ban | alert ID 109
+
+192.168.117.1 - - [14/Dec/2026:15:03:47 +0000] "GET /index.php HTTP/1.1" 403 13881 "-" "curl/8.23.0"
+
+Runner result: CrowdSec alert + decision; public-page enforcement=403

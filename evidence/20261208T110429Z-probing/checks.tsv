@@ -1,0 +1,9 @@
+status	name
+PASS	Chụp decision nền
+PASS	Chụp alert nền
+PASS	Dò đường dẫn
+PASS	Alert probing
+PASS	Decision probing
+PASS	Bouncer chặn sau probing
+PASS	B vẫn truy cập được
+PASS	Hash cấu hình và rule

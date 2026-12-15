@@ -1,0 +1,43 @@
+{
+  "case": "benign",
+  "mode": "protect",
+  "status": "PASS",
+  "checks": [
+    {
+      "status": "PASS",
+      "name": "Chụp decision nền"
+    },
+    {
+      "status": "PASS",
+      "name": "Chụp alert nền"
+    },
+    {
+      "status": "PASS",
+      "name": "Tải người dùng thường"
+    },
+    {
+      "status": "PASS",
+      "name": "Một mật khẩu sai"
+    },
+    {
+      "status": "PASS",
+      "name": "Mật khẩu đúng"
+    },
+    {
+      "status": "PASS",
+      "name": "Một lỗi 404"
+    },
+    {
+      "status": "PASS",
+      "name": "Hai lỗi 404"
+    },
+    {
+      "status": "PASS",
+      "name": "Không ban người dùng thường"
+    },
+    {
+      "status": "PASS",
+      "name": "B truy cập sau theo dõi"
+    }
+  ]
+}

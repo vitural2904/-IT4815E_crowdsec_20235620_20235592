@@ -1,0 +1,22 @@
+[
+  {
+    "id": 2,
+    "created_at": "2026-12-04T06:03:07Z",
+    "scenario": "crowdsecurity/http-generic-bf",
+    "events_count": 6,
+    "start_at": "2026-12-04T06:03:02Z",
+    "stop_at": "2026-12-04T06:03:06Z",
+    "simulated": false,
+    "remediation": true
+  },
+  {
+    "id": 1,
+    "created_at": "2026-12-04T05:48:30Z",
+    "scenario": "crowdsecurity/http-generic-bf",
+    "events_count": 6,
+    "start_at": "2026-12-04T05:48:28Z",
+    "stop_at": "2026-12-04T05:48:30Z",
+    "simulated": false,
+    "remediation": true
+  }
+]

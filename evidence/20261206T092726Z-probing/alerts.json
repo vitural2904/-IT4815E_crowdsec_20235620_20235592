@@ -1,0 +1,32 @@
+[
+  {
+    "id": 10,
+    "created_at": "2026-12-06T09:27:59Z",
+    "scenario": "crowdsecurity/http-probing",
+    "events_count": 11,
+    "start_at": "2026-12-06T09:27:55Z",
+    "stop_at": "2026-12-06T09:27:59Z",
+    "simulated": false,
+    "remediation": true
+  },
+  {
+    "id": 9,
+    "created_at": "2026-12-06T09:14:55Z",
+    "scenario": "crowdsecurity/http-generic-bf",
+    "events_count": 6,
+    "start_at": "2026-12-06T09:14:50Z",
+    "stop_at": "2026-12-06T09:14:54Z",
+    "simulated": false,
+    "remediation": true
+  },
+  {
+    "id": 8,
+    "created_at": "2026-12-06T09:08:57Z",
+    "scenario": "crowdsecurity/http-generic-bf",
+    "events_count": 6,
+    "start_at": "2026-12-06T09:08:53Z",
+    "stop_at": "2026-12-06T09:08:56Z",
+    "simulated": false,
+    "remediation": true
+  }
+]
